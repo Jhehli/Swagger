@@ -1,0 +1,612 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TaskFlow API",
+    "version": "1.0.0",
+    "description": "Documentazione Swagger completa dell'API del progetto Next.js TaskFlow. I dati sono mantenuti in memoria e si resettano al riavvio del server."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Ambiente locale"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Endpoint di stato e metadati applicativi"
+    },
+    {
+      "name": "Tasks",
+      "description": "Gestione task e statistiche"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Stato del servizio",
+        "description": "Restituisce stato, uptime e timestamp del server.",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Servizio attivo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/time": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Orario server",
+        "description": "Restituisce data/ora corrente del server in ISO, timezone e millisecondi unix.",
+        "operationId": "getTime",
+        "responses": {
+          "200": {
+            "description": "Orario recuperato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Profilo applicazione",
+        "description": "Restituisce informazioni statiche sull'app e sulle feature abilitate.",
+        "operationId": "getProfile",
+        "responses": {
+          "200": {
+            "description": "Profilo applicazione",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Lista note demo",
+        "description": "Restituisce le note demo presenti nello store in memoria.",
+        "operationId": "getNotes",
+        "responses": {
+          "200": {
+            "description": "Note recuperate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Statistiche task",
+        "description": "Restituisce statistiche aggregate: totale, completati, pendenti e note.",
+        "operationId": "getStats",
+        "responses": {
+          "200": {
+            "description": "Statistiche calcolate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Elenco task",
+        "description": "Restituisce tutte le task ordinate per data di creazione decrescente.",
+        "operationId": "getTasks",
+        "responses": {
+          "200": {
+            "description": "Task recuperate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Tasks"],
+        "summary": "Crea task",
+        "description": "Crea una nuova task. Il campo `title` e' obbligatorio.",
+        "operationId": "createTask",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Task creata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskSingleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "`title` e' obbligatorio"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/count": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Conteggio task",
+        "description": "Restituisce il numero totale di task presenti.",
+        "operationId": "getTasksCount",
+        "responses": {
+          "200": {
+            "description": "Conteggio recuperato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCountResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/completed": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Task completate",
+        "description": "Restituisce task con `completed = true` e relativo conteggio.",
+        "operationId": "getCompletedTasks",
+        "responses": {
+          "200": {
+            "description": "Task completate recuperate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/pending": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Task pendenti",
+        "description": "Restituisce task con `completed = false` e relativo conteggio.",
+        "operationId": "getPendingTasks",
+        "responses": {
+          "200": {
+            "description": "Task pendenti recuperate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificativo task (es. t1)",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Dettaglio task",
+        "description": "Restituisce la task per id.",
+        "operationId": "getTaskById",
+        "responses": {
+          "200": {
+            "description": "Task trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskSingleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "Task non trovato"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Tasks"],
+        "summary": "Aggiorna task",
+        "description": "Aggiorna titolo e/o stato completato della task.",
+        "operationId": "updateTask",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaskRequest"
+              },
+              "examples": {
+                "toggleCompleted": {
+                  "summary": "Aggiorna stato",
+                  "value": {
+                    "completed": true
+                  }
+                },
+                "renameTask": {
+                  "summary": "Aggiorna titolo",
+                  "value": {
+                    "title": "Nuovo titolo task"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task aggiornata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskSingleResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Tasks"],
+        "summary": "Elimina task",
+        "description": "Elimina la task indicata dall'id.",
+        "operationId": "deleteTask",
+        "responses": {
+          "200": {
+            "description": "Task eliminata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteTaskResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Task": {
+        "type": "object",
+        "required": ["id", "title", "completed", "createdAt"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "t1"
+          },
+          "title": {
+            "type": "string",
+            "example": "Aggiungere 10 endpoint API"
+          },
+          "completed": {
+            "type": "boolean",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-03-23T12:10:00.000Z"
+          }
+        }
+      },
+      "Note": {
+        "type": "object",
+        "required": ["id", "text"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "n1"
+          },
+          "text": {
+            "type": "string",
+            "example": "Le API usano uno store in memoria (demo)."
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status", "startedAt", "uptimeSeconds", "timestamp"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uptimeSeconds": {
+            "type": "integer",
+            "example": 482
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TimeResponse": {
+        "type": "object",
+        "required": ["iso", "timezone", "unixMs"],
+        "properties": {
+          "iso": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Zurich"
+          },
+          "unixMs": {
+            "type": "integer",
+            "example": 1774260000000
+          }
+        }
+      },
+      "ProfileResponse": {
+        "type": "object",
+        "required": ["appName", "version", "author", "features"],
+        "properties": {
+          "appName": {
+            "type": "string",
+            "example": "Next 10 API Demo"
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "author": {
+            "type": "string",
+            "example": "Codex + User"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["App Router", "TypeScript", "10 API endpoints"]
+          }
+        }
+      },
+      "NotesResponse": {
+        "type": "object",
+        "required": ["notes"],
+        "properties": {
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "required": ["totalTasks", "completedTasks", "pendingTasks", "totalNotes"],
+        "properties": {
+          "totalTasks": {
+            "type": "integer",
+            "example": 8
+          },
+          "completedTasks": {
+            "type": "integer",
+            "example": 3
+          },
+          "pendingTasks": {
+            "type": "integer",
+            "example": 5
+          },
+          "totalNotes": {
+            "type": "integer",
+            "example": 2
+          }
+        }
+      },
+      "TaskListResponse": {
+        "type": "object",
+        "required": ["tasks", "total"],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "example": 8
+          }
+        }
+      },
+      "TaskCollectionResponse": {
+        "type": "object",
+        "required": ["tasks", "count"],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "example": 3
+          }
+        }
+      },
+      "TaskCountResponse": {
+        "type": "object",
+        "required": ["count"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 8
+          }
+        }
+      },
+      "TaskSingleResponse": {
+        "type": "object",
+        "required": ["task"],
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/Task"
+          }
+        }
+      },
+      "DeleteTaskResponse": {
+        "type": "object",
+        "required": ["deleted", "id"],
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "example": true
+          },
+          "id": {
+            "type": "string",
+            "example": "t1"
+          }
+        }
+      },
+      "CreateTaskRequest": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Preparare demo Swagger"
+          }
+        }
+      },
+      "UpdateTaskRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Task aggiornata"
+          },
+          "completed": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Task non trovato"
+          }
+        }
+      }
+    }
+  }
+}
